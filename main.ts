@@ -45,13 +45,21 @@ if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
   fail('POSTS.json must name between one and four posts');
 }
 
-const postAddress = /^https:\/\/(x\.com|twitter\.com)\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
+const postAddress = /^https:\/\/(x\.com|twitter\.com)\/([A-Za-z0-9_]+)\/status\/([0-9]+)$/;
+const handles = new Set<string>();
+const postIds = new Set<string>();
 for (const post of posts) {
-  if (typeof post !== 'string' || !postAddress.test(post)) {
+  const match = typeof post === 'string' ? postAddress.exec(post) : null;
+  if (!match) {
     fail(`not an X post address: ${String(post)}`);
   }
+  handles.add(match[2].toLowerCase());
+  postIds.add(match[3]);
 }
-if (new Set(posts).size !== posts.length) {
+if (handles.size !== 1) {
+  fail('POSTS.json must name posts from one X account');
+}
+if (postIds.size !== posts.length) {
   fail('POSTS.json names the same post twice');
 }
 
